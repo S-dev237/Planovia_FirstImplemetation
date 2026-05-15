@@ -1,0 +1,64 @@
+// import com.sun.org.apache.xalan.internal.xsltc.compiler.Copy
+
+plugins {
+    id "org.jetbrains.kotlin.jvm"
+    id "maven-publish"
+    id "org.openjfx.javafxplugin" version "0.1.0"
+}
+
+javafx {
+    version = "21"
+    modules = [ 'javafx.controls', 'javafx.fxml', 'javafx.swing' ]
+    platform = 'linux'
+}
+
+configurations {
+    implementation.extendsFrom providedCompile
+}
+
+dependencies {
+    providedCompile project(path: ':biz.ganttproject.app.libs', configuration: 'exported')
+    api "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
+    api 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.+'
+    api 'org.jetbrains.kotlinx:kotlinx-coroutines-javafx:1.10.+'
+    api 'org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.+'
+    api "org.jetbrains.kotlin:kotlin-reflect:$kotlin_version"
+    api "com.google.guava:guava:31.+"
+    api "com.michael-bull.kotlin-result:kotlin-result:2.1.0"
+
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.19.1'
+
+
+    testImplementation(
+        'org.junit.jupiter:junit-jupiter-api:5.+',
+        'org.mockito:mockito-core:5.18.0',
+        'com.nhaarman.mockitokotlin2:mockito-kotlin:2.2.0'
+    )
+    testRuntimeOnly(
+        'org.junit.jupiter:junit-jupiter-engine:5.13.2',
+        'org.junit.platform:junit-platform-launcher:1.13.2',
+    )
+}
+
+compileKotlin {
+}
+compileTestKotlin {
+}
+
+test {
+    useJUnitPlatform()
+}
+
+task copyPlugin(dependsOn: jar) {
+    install(copyPlugin, jar, project)
+}
+
+addPublishing(project)
+publishing {
+    publications {
+        core(MavenPublication) {
+            artifactId = 'biz.ganttproject.core'
+            artifact jar
+        }
+    }
+}

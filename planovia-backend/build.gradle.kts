@@ -1,0 +1,167 @@
+import org.gradle.api.publish.maven.MavenPublication
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jooq.meta.jaxb.Property
+import org.gradle.api.file.DuplicatesStrategy
+import org.gradle.api.tasks.bundling.Tar
+
+val kotlinVersion: String by project
+val jooqVersion: String by project
+
+plugins {
+    id("application")
+    id("org.jetbrains.kotlin.jvm") version "2.3.21"
+    id("org.jetbrains.kotlin.plugin.spring") version "2.3.21"
+    id("maven-publish")
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.3.21"
+    id("nu.studer.jooq") version "9.0"
+}
+
+application {
+    mainClass.set("cloud.ganttproject.colloboque.planovia.PlanoviaBackendApplicationKt")
+    applicationDefaultJvmArgs = listOf("-Dorg.jooq.no-logo=true")
+}
+
+repositories {
+    google()
+    mavenCentral()
+    maven {
+        name = "GitHubPackages"
+        url = uri("https://maven.pkg.github.com/bardsoftware/ganttproject")
+        credentials {
+            username = project.findProperty("gpr.user")?.toString() ?: System.getenv("USERNAME")
+            password = project.findProperty("gpr.key")?.toString() ?: System.getenv("TOKEN")
+        }
+    }
+    mavenLocal()
+}
+
+dependencies {
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:3.3.5"))
+    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-jdbc")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
+    implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
+    implementation("com.google.firebase:firebase-admin:9.4.3")
+
+    implementation(project(":biz.ganttproject.core"))
+    implementation(project(":ganttproject"))
+    implementation("org.slf4j:slf4j-api:2.0.16")
+    implementation("ch.qos.logback:logback-classic:1.5.6")
+    implementation("org.slf4j:jul-to-slf4j:2.0.13")
+    implementation("com.google.guava:guava:31.1-jre")
+
+    implementation("com.zaxxer:HikariCP:5.0.1")
+    implementation("org.postgresql:postgresql:42.5.0")
+
+    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.14.0")
+    implementation(kotlin("stdlib", version = kotlinVersion))
+    implementation(kotlin("reflect", version = kotlinVersion))
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.6.4")
+    implementation("org.jooq:jooq:$jooqVersion")
+    implementation("com.h2database:h2:2.1.214")
+    implementation("com.github.ajalt.clikt:clikt:4.+")
+    implementation("org.nanohttpd:nanohttpd:2.3.1")
+    implementation("org.nanohttpd:nanohttpd-websocket:2.3.1")
+
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0")
+
+    implementation(files("lib/eclipsito.jar"))
+
+    testImplementation("org.junit.jupiter:junit-jupiter-api:5.9.0")
+    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.9.0")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.9.0")
+
+    jooqGenerator("org.jooq:jooq-meta-extensions:$jooqVersion")
+}
+
+// Avoid duplicate files during distribution packaging (e.g. eclipsito.jar)
+tasks.withType<Copy> {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+tasks.withType<org.gradle.api.tasks.bundling.Zip> {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+tasks.withType<Tar> {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+jooq {
+    version.set(jooqVersion)
+    configurations {
+        create("main") {
+            jooqConfiguration.apply {
+                logging = org.jooq.meta.jaxb.Logging.WARN
+                generator.apply {
+                    name = "org.jooq.codegen.KotlinGenerator"
+                    database.apply {
+                        name = "org.jooq.meta.extensions.ddl.DDLDatabase"
+                        properties.apply {
+                            add(Property().apply {
+                                key = "scripts"
+                                value = "src/main/resources/database-schema-template.sql"
+                            })
+                            add(Property().apply {
+                                key = "defaultNameCase"
+                                value = "lower"
+                            })
+                        }
+                    }
+
+                    target.apply {
+                        packageName = "cloud.ganttproject.colloboque.db"
+                    }
+                }
+            }
+        }
+    }
+}
+
+tasks.getByName<KotlinCompile>("compileKotlin") {
+    dependsOn("generateJooq")
+}
+
+tasks.register<Copy>("copyDbScriptMain") {
+    from("$rootDir/../ganttproject/src/main/resources/resources/sql/")
+    into("src/main/resources/sql")
+}
+
+tasks.getByName<Test>("test") {
+    useJUnitPlatform()
+    testLogging {
+        exceptionFormat = TestExceptionFormat.FULL
+    }
+}
+
+tasks.getByName<ProcessResources>("processResources") {
+    dependsOn("copyDbScriptMain")
+}
+
+group = "cloud.ganttproject"   // Generated output GroupId
+version = "22-SNAPSHOT" // Version in generated output
+
+
+publishing {
+    repositories {
+        maven {
+            name = "ganttproject-maven-repository-internal"
+            url = uri("gcs://ganttproject-maven-repository/internal")
+        }
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/bardsoftware/ganttproject")
+            credentials {
+                username = project.findProperty("gpr.user")?.toString() ?: System.getenv("USERNAME")
+                password = project.findProperty("gpr.key")?.toString() ?: System.getenv("TOKEN")
+            }
+        }
+    }
+    publications {
+        register("libcolloboque", MavenPublication::class) {
+            artifactId = "colloboque"
+            from(components["java"])
+        }
+    }
+}

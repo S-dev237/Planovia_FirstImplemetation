@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planovia - Authentification</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1565C0;
+            --primary-dark: #0D47A1;
+            --bg: #F4F8FF;
+            --text: #1A237E;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg) 0%, #E3F2FD 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        .background-blobs {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            filter: blur(80px);
+        }
+
+        .blob {
+            position: absolute;
+            background: var(--primary);
+            opacity: 0.1;
+            border-radius: 50%;
+        }
+
+        .blob-1 { width: 400px; height: 400px; top: -100px; right: -100px; }
+        .blob-2 { width: 300px; height: 300px; bottom: -50px; left: -50px; background: #64B5F6; }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+            animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #546E7A;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #455A64;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1.5px solid #E3F2FD;
+            background: white;
+            transition: all 0.2s;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(21, 101, 192, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .footer-links {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: #FFEBEE;
+            color: #C62828;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message {
+            background: #E8F5E9;
+            color: #2E7D32;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .btn-google {
+            background: #DB4437;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-google:hover {
+            background: #C53929;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 20px 0;
+            color: #90A4AE;
+            font-size: 13px;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #CFD8DC;
+        }
+        .divider:not(:empty)::before { margin-right: 12px; }
+        .divider:not(:empty)::after { margin-left: 12px; }
+
+        /* Views */
+        .view { display: none; }
+        .view.active { display: block; }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading" class="loading-overlay">
+        <div>Synchronisation en cours...</div>
+    </div>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="auth-card">
+        <div class="header">
+            <div class="logo">Planovia</div>
+            <div class="subtitle">Espace de collaboration en ligne</div>
+        </div>
+
+        <div id="error" class="error-message"></div>
+        <div id="success" class="success-message"></div>
+
+        <!-- Login View -->
+        <div id="login-view" class="view active">
+            <button class="btn btn-google" onclick="handleGoogleLogin()">
+                <svg width="18" height="18" viewBox="0 0 18 18"><path d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.47h4.84c-.21 1.12-.85 2.07-1.8 2.7l2.91 2.26c1.7-1.57 2.69-3.89 2.69-6.59z" fill="#4285F4"/><path d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.91-2.26c-.8.54-1.83.86-3.05.86-2.34 0-4.32-1.58-5.03-3.7L1.03 13.3C2.51 16.27 5.51 18 9 18z" fill="#34A853"/><path d="M3.97 10.72c-.18-.54-.28-1.12-.28-1.72s.1-1.18.28-1.72V4.44H1.03C.38 5.75 0 7.22 0 8.78c0 1.56.38 3.03 1.03 4.34l2.94-2.4z" fill="#FBBC05"/><path d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.47.89 11.43 0 9 0 5.51 0 2.51 1.73 1.03 4.7l2.94 2.58c.71-2.12 2.69-3.7 5.03-3.7z" fill="#EA4335"/></svg>
+                Continuer avec Google
+            </button>
+            
+            <div class="divider">OU</div>
+
+            <div class="form-group">
+                <label>Adresse e-mail</label>
+                <input type="email" id="login-email" placeholder="nom@exemple.com">
+            </div>
+            <div class="form-group">
+                <label>Mot de passe</label>
+                <input type="password" id="login-password" placeholder="••••••••">
+            </div>
+            <button class="btn" onclick="handleLogin()">Se connecter</button>
+            <div class="footer-links">
+                Pas encore de compte ? <a href="#" onclick="showView('signup-view')">S'inscrire</a>
+            </div>
+        </div>
+
+        <!-- Signup View -->
+        <div id="signup-view" class="view">
+            <button class="btn btn-google" onclick="handleGoogleLogin()">
+                <svg width="18" height="18" viewBox="0 0 18 18"><path d="M17.64 9.2c0-.63-.06-1.25-.16-1.84H9v3.47h4.84c-.21 1.12-.85 2.07-1.8 2.7l2.91 2.26c1.7-1.57 2.69-3.89 2.69-6.59z" fill="#4285F4"/><path d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.91-2.26c-.8.54-1.83.86-3.05.86-2.34 0-4.32-1.58-5.03-3.7L1.03 13.3C2.51 16.27 5.51 18 9 18z" fill="#34A853"/><path d="M3.97 10.72c-.18-.54-.28-1.12-.28-1.72s.1-1.18.28-1.72V4.44H1.03C.38 5.75 0 7.22 0 8.78c0 1.56.38 3.03 1.03 4.34l2.94-2.4z" fill="#FBBC05"/><path d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.47.89 11.43 0 9 0 5.51 0 2.51 1.73 1.03 4.7l2.94 2.58c.71-2.12 2.69-3.7 5.03-3.7z" fill="#EA4335"/></svg>
+                S'inscrire avec Google
+            </button>
+
+            <div class="divider">OU</div>
+
+            <div class="form-group">
+                <label>Adresse e-mail</label>
+                <input type="email" id="signup-email" placeholder="nom@exemple.com">
+            </div>
+            <div class="form-group">
+                <label>Mot de passe</label>
+                <input type="password" id="signup-password" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label>Confirmer le mot de passe</label>
+                <input type="password" id="signup-confirm-password" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+                <label>Numéro Telegram (Optionnel)</label>
+                <input type="text" id="signup-telegram" placeholder="+33 6 ...">
+            </div>
+            <button class="btn" onclick="handleSignup()">Créer un compte</button>
+            <div class="footer-links">
+                Déjà inscrit ? <a href="#" onclick="showView('login-view')">Se connecter</a>
+            </div>
+        </div>
+
+        <!-- Reset Password View -->
+        <div id="reset-view" class="view">
+            <div class="header">
+                <h3>Réinitialisation</h3>
+            </div>
+            <div class="form-group">
+                <label>Adresse e-mail</label>
+                <input type="email" id="reset-email" placeholder="nom@exemple.com">
+            </div>
+            <button class="btn" onclick="handleReset()">Envoyer le lien</button>
+            <div class="footer-links">
+                <a href="#" onclick="showView('login-view')">Retour à la connexion</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyACteDU9Gr3Hs-YbC75zcV0m-vlB3-b5gk",
+            authDomain: "planovia-5f1e3.firebaseapp.com",
+            projectId: "planovia-5f1e3",
+            storageBucket: "planovia-5f1e3.firebasestorage.app",
+            messagingSenderId: "23999569507",
+            appId: "1:23999569507:web:fb84ade5282463e26fb84a"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const callbackPort = urlParams.get('callback');
+
+        // Send 'start' signal to desktop app
+        if (callbackPort) {
+            fetch(`http://localhost:${callbackPort}/start`).catch(e => console.log("Start signal failed"));
+        }
+
+        function finalizeAuth(user) {
+            document.getElementById('loading').style.display = 'flex';
+            user.getIdToken().then(token => {
+                if (callbackPort) {
+                    const userId = user.uid;
+                    const callbackUrl = new URL(`http://localhost:${callbackPort}/callback`);
+                    callbackUrl.searchParams.set('token', token);
+                    callbackUrl.searchParams.set('userId', userId);
+                    
+                    fetch(callbackUrl.toString())
+                        .then(() => {
+                            showSuccess("Connexion réussie ! Vous pouvez fermer cette fenêtre.");
+                            setTimeout(closeAuthWindow, 1500);
+                        })
+                        .catch(e => {
+                            console.error("Callback failed", e);
+                            showError("Erreur de communication avec GanttProject. Vérifiez que l'application est ouverte.");
+                        })
+                        .finally(() => {
+                            document.getElementById('loading').style.display = 'none';
+                        });
+                } else {
+                    showSuccess("Connexion réussie ! Vous pouvez fermer cette fenêtre.");
+                    setTimeout(closeAuthWindow, 1500);
+                    document.getElementById('loading').style.display = 'none';
+                }
+            });
+        }
+
+        function closeAuthWindow() {
+            setTimeout(() => {
+                try {
+                    window.open('', '_self');
+                    window.close();
+                } catch (error) {
+                    console.warn("Unable to close the auth window automatically:", error);
+                }
+                if (!window.closed) {
+                    window.location.replace('about:blank');
+                }
+            }, 500);
+        }
+
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            hideMessages();
+        }
+
+        function hideMessages() {
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('success').style.display = 'none';
+        }
+
+        function showError(msg) {
+            const err = document.getElementById('error');
+            err.textContent = msg;
+            err.style.display = 'block';
+        }
+
+        function showSuccess(msg) {
+            const succ = document.getElementById('success');
+            succ.textContent = msg;
+            succ.style.display = 'block';
+        }
+
+        function handleGoogleLogin() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider)
+                .then((result) => {
+                    finalizeAuth(result.user);
+                })
+                .catch((error) => {
+                    showError(error.message);
+                });
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-password').value;
+            hideMessages();
+
+            auth.signInWithEmailAndPassword(email, pass)
+                .then((userCredential) => {
+                    finalizeAuth(userCredential.user);
+                })
+                .catch((error) => {
+                    showError(error.message);
+                });
+        }
+
+        function handleSignup() {
+            const email = document.getElementById('signup-email').value;
+            const pass = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm-password').value;
+            hideMessages();
+
+            if (pass !== confirm) {
+                showError("Les mots de passe ne correspondent pas.");
+                return;
+            }
+
+            auth.createUserWithEmailAndPassword(email, pass)
+                .then((userCredential) => {
+                    finalizeAuth(userCredential.user);
+                })
+                .catch((error) => {
+                    showError(error.message);
+                });
+        }
+
+        function handleReset() {
+            const email = document.getElementById('reset-email').value;
+            hideMessages();
+
+            auth.sendPasswordResetEmail(email)
+                .then(() => {
+                    showSuccess("Lien de réinitialisation envoyé !");
+                })
+                .catch((error) => {
+                    showError(error.message);
+                });
+        }
+    </script>
+</body>
+</html>

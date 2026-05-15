@@ -1,0 +1,65 @@
+/*
+Copyright 2022 BarD Software s.r.o
+
+This file is part of GanttProject, an open-source project management tool.
+
+GanttProject is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+
+GanttProject is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with GanttProject.  If not, see <http://www.gnu.org/licenses/>.
+*/
+@import "theme";
+@import "buttons";
+@import "dropdowns";
+
+.property-pane {
+  -fx-padding: 10;
+  .btn-help-url {
+    @include btn-toolbar-common();
+    @include btn-toolbar-small();
+  }
+
+  .text-area {
+    -fx-border-color: $gp-medium-gray;
+    -fx-border-width: 1;
+    -fx-border-radius: 0;
+
+    &:disabled {
+      -fx-control-inner-background: $gp-light-gray;
+      -fx-border-color: $gp-light-gray;
+    }
+  }
+
+  .title {
+    //-fx-font-weight: bold;
+    -fx-font-size: 120%;
+    -fx-font-family: "DejaVu Sans Condensed", sans-serif;
+  }
+  .skip {
+    -fx-font-size: 20%;
+  }
+
+  @include dropdown-normal();
+
+  .spinner .increment-arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 0.333em 0.666em 0.333em 0.666em; /* 4 8 4 8 */
+  }
+  .spinner .decrement-arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 0.250em 0.666em 0.5em 0.666em; /* 3 8 6 8 */
+  }
+
+}

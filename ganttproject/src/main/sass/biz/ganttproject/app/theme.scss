@@ -1,0 +1,18 @@
+$gp-blue: #1565C0;
+$gp-light-blue: #F4F8FF;
+$gp-medium-blue: darken($gp-blue, 15%);
+$gp-dark-blue: darken($gp-blue, 30%);
+
+$gp-main-color: $gp-blue;
+$gp-bg-color: $gp-light-blue;
+
+// Aliases for compatibility with existing GanttProject styles
+$gp-dark-gray: $gp-dark-blue;
+$gp-medium-gray: $gp-medium-blue;
+$gp-light-gray: $gp-bg-color;
+$gp-orange: $gp-main-color;
+
+$gp-control-background: white;
+$gp-zebra-gray: darken($gp-bg-color, 3%);
+$gp-error: #EE3B2B;
+$gp-warning: #FFC94D;

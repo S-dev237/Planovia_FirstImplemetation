@@ -1,0 +1,120 @@
+.planovia-online-root {
+    -fx-background-color: #F4F8FF;
+}
+
+.view-header {
+    -fx-background-color: white;
+    -fx-border-color: #1565C022;
+    -fx-border-width: 0 0 1 0;
+}
+
+.view-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1565C0;
+}
+
+.view-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #666;
+}
+
+.cloud-toggle {
+    -fx-background-color: white;
+    -fx-border-color: #1565C022;
+    -fx-text-fill: #1565C0;
+    -fx-padding: 4px 12px;
+    -fx-background-radius: 20px;
+    -fx-border-radius: 20px;
+    -fx-font-weight: bold;
+}
+.cloud-toggle:selected {
+    -fx-background-color: #2E7D32;
+    -fx-border-color: #2E7D32;
+    -fx-text-fill: white;
+}
+.cloud-toggle:disabled {
+    -fx-opacity: 0.3;
+}
+
+.user-pill {
+    -fx-background-color: #1565C015;
+    -fx-text-fill: #1565C0;
+    -fx-padding: 4px 12px;
+    -fx-background-radius: 20px;
+    -fx-font-weight: bold;
+}
+
+.status-label {
+    -fx-padding: 6px 18px;
+    -fx-background-color: #F4F8FF;
+    -fx-border-color: #1565C022;
+    -fx-border-width: 1 0 0 0;
+    -fx-font-size: 12px;
+    -fx-text-fill: #555;
+    -fx-font-family: "Monospace";
+}
+
+.btn-regular {
+    -fx-background-color: white;
+    -fx-border-color: #1565C0;
+    -fx-text-fill: #1565C0;
+}
+.btn-regular:hover {
+    -fx-background-color: #F4F8FF;
+}
+
+.btn-attention {
+    -fx-background-color: #1565C0;
+    -fx-text-fill: white;
+}
+.btn-attention:hover {
+    -fx-background-color: #0d47a1;
+}
+
+.text-field, .password-field {
+    -fx-background-color: white;
+    -fx-border-color: #1565C022;
+    -fx-border-radius: 4px;
+    -fx-padding: 8px;
+}
+.text-field:focused, .password-field:focused {
+    -fx-border-color: #1565C0;
+}
+
+.hyperlink {
+    -fx-text-fill: #1565C0;
+    -fx-underline: false;
+}
+.hyperlink:hover {
+    -fx-underline: true;
+}
+
+.section-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1565C0;
+}
+
+.section-help {
+    -fx-font-size: 13px;
+    -fx-text-fill: #666;
+}
+
+.list-view, .table-view {
+    -fx-background-color: white;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-color: #1565C022;
+    -fx-border-width: 1;
+}
+
+.table-view .column-header {
+    -fx-background-color: #F4F8FF;
+}
+
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 10, 0, 0, 4);
+}

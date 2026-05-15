@@ -1,0 +1,27 @@
+.root {
+  -fx-background-color: transparent;
+}
+
+.root-pane {
+  -fx-background-color: linear-gradient(to bottom right, #ffffff, #F4F8FF);
+  -fx-background-radius: 18;
+  -fx-padding: 26;
+  -fx-border-color: rgba(21, 101, 192, 0.16);
+  -fx-border-radius: 18;
+  -fx-effect: dropshadow(gaussian, rgba(11, 56, 107, 0.18), 24, 0.2, 0, 10);
+}
+
+.main {
+  -fx-alignment: center;
+}
+
+.subtitle {
+  -fx-font-size: 14;
+  -fx-font-weight: bold;
+  -fx-text-fill: #0b386b;
+}
+
+.version {
+  -fx-font-size: 12;
+  -fx-text-fill: #11529c;
+}

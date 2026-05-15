@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:h2:mem:planovia;DB_CLOSE_DELAY=-1;MODE=PostgreSQL}
+    driver-class-name: ${DATABASE_DRIVER:org.h2.Driver}
+    username: ${DATABASE_USER:sa}
+    password: ${DATABASE_PASS:}
+  h2:
+    console:
+      enabled: true
+  sql:
+    init:
+      mode: always
+
+logging:
+  level:
+    root: INFO
+    cloud.ganttproject.colloboque: DEBUG
+    org.springframework.jdbc: DEBUG

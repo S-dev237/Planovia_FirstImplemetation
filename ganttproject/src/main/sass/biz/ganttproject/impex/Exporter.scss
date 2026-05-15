@@ -1,0 +1,149 @@
+/*!
+ * Copyright 2026 BarD Software s.r.o., Dmitry Barashev.
+ *
+ * This file is part of GanttProject, an opensource project management tool.
+ *
+ * GanttProject is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation, either version 3 of the License, or
+ *  (at your option) any later version.
+ *
+ * GanttProject is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with GanttProject.  If not, see <http://www.gnu.org/licenses/>.
+ */
+@import "../app/textfields";
+@import "../app/theme";
+@import "../app/dialogs";
+@import "../app/dropdowns";
+@import "../app/buttons";
+@import "../app/errors";
+@import "../app/validation";
+@import "../app/JobMonitor";
+
+.dlg-export-progress {
+  -fx-min-height: 200;
+  -fx-min-width: 400;
+
+  .content-pane {
+    .title {
+      -fx-font-weight: bold;
+      -fx-font-size: 130%;
+    }
+    .help {
+      -fx-padding: 0 0 2ex 0;
+    }
+
+    .button-pane {
+      @include dialog-button-pane();
+    }
+
+    .error-label {
+      -fx-text-fill: $gp-error;
+      -fx-font-weight: bold;
+    }
+
+    .progress-error {
+      -fx-accent: $gp-error
+    }
+  }
+}
+
+.dlg-export-wizard {
+  .header {
+    @include dialog-header($gp-orange);
+  }
+  .content-pane {
+    -fx-padding: 2em 1em;
+    -fx-pref-height: 600;
+    -fx-pref-width: 600;
+    -fx-border-width: 0;
+    //-fx-border-color: red;
+  }
+  .button-pane {
+    @include dialog-button-pane();
+  }
+
+  .exporter-chooser-page {
+    .btn-option {
+      -fx-padding: 1em 0 0 1em;
+      -fx-border-color: yellow;
+      -fx-border-width: 0;
+    }
+    .property-pane {
+      -fx-padding: -1em 0 1em 3em;
+      -fx-border-color: red;
+      -fx-border-width: 0;
+
+      .label {
+        -fx-min-width: 8em;
+        -fx-alignment: center-right;
+      }
+    }
+  }
+
+  .file-chooser-page {
+    .file-chooser {
+      @include textfield-with-button($gp-light-gray, $gp-dark-gray);
+    }
+    .chosen-files-list {
+      -fx-background-color: derive($gp-light-gray, -20%), $gp-light-gray;
+      -fx-background-insets: 0, 1;
+      -fx-background-radius: 3, 3;
+      -fx-padding: 2;
+
+      .list-cell {
+        -fx-padding: 0;
+        -fx-background-color: $gp-light-gray;
+        &:empty {
+          -fx-background-color: transparent;
+        }
+        &:focused * {
+          -fx-text-fill: $gp-dark-gray;
+        }
+      }
+      .chosen-file-item {
+        -fx-text-fill: $gp-dark-gray;
+        -fx-background-color: $gp-zebra-gray;
+        -fx-padding: 2 5;
+        -fx-border-width: 0;
+        -fx-alignment: center-left;
+        &:focused {
+          -fx-text-fill: $gp-dark-gray;
+          -fx-border-width: 0;
+        }
+
+        .button {
+          @include btn-toolbar-common();
+          @include btn-toolbar-small();
+        }
+      }
+      .validation-error {
+        @include validation-error();
+      }
+      .virtual-flow {
+        -fx-background-color: transparent;
+      }
+    }
+
+    .alert-embedded-box {
+      @include error-embedded-box($gp-error);
+      .alert-error {
+        @include error-label();
+      }
+    }
+
+    .font-substitution-table  {
+      @include dropdown-normal();
+    }
+  }
+
+  .wizard-job-monitor {
+    @include job-monitor-pane();
+  }
+}
+

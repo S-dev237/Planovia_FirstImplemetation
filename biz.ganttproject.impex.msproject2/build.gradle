@@ -1,0 +1,39 @@
+plugins {
+    id "org.jetbrains.kotlin.jvm"
+    id "org.openjfx.javafxplugin" version "0.1.0"
+}
+
+javafx {
+    version = "21"
+    modules = [ 'javafx.controls', 'javafx.fxml', 'javafx.swing' ]
+}
+
+configurations {
+    implementation.extendsFrom(providedCompile)
+}
+
+dependencies {
+    providedCompile project(path: ':biz.ganttproject.app.libs', configuration: 'exported')
+    providedCompile(project(':biz.ganttproject.core')) {
+        exclude group: 'org.openjfx'
+    }
+    providedCompile(project(':ganttproject')) {
+        exclude group: 'org.openjfx'
+    }
+    api('net.sf.mpxj:mpxj:13.12.0') {
+        exclude group: 'org.xerial', module: 'sqlite-jdbc'
+        exclude group: 'com.jgoodies'
+    }
+    implementation 'javax.xml.bind:jaxb-api:2.3.1'
+    implementation 'javax.xml:jaxb-impl:2.1'
+}
+
+compileKotlin {
+}
+
+compileTestKotlin {
+}
+
+task copyPlugin(dependsOn: jar) {
+    install(copyPlugin, jar, project)
+}

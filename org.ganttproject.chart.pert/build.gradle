@@ -1,0 +1,27 @@
+plugins {
+    id "java"
+    id "org.openjfx.javafxplugin" version "0.1.0"
+}
+
+javafx {
+    version = "21"
+    modules = [ 'javafx.controls', 'javafx.fxml', 'javafx.swing' ]
+    platform = 'linux'
+}
+
+configurations {
+    implementation.extendsFrom(providedCompile)
+}
+
+dependencies {
+    providedCompile(project(':biz.ganttproject.core')) {
+        exclude group: 'org.openjfx'
+    }
+    providedCompile(project(':ganttproject')) {
+        exclude group: 'org.openjfx'
+    }
+}
+
+task copyPlugin(dependsOn: jar) {
+    install(copyPlugin, jar, project)
+}

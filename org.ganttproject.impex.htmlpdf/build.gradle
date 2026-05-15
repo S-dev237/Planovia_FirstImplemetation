@@ -1,0 +1,29 @@
+plugins {
+    id "org.jetbrains.kotlin.jvm"
+    id "org.openjfx.javafxplugin" version "0.1.0"
+}
+
+javafx {
+    version = "21"
+    modules = [ 'javafx.controls', 'javafx.fxml', 'javafx.swing' ]
+    platform = 'linux'
+}
+
+configurations {
+    implementation.extendsFrom(providedCompile)
+}
+
+dependencies {
+    providedCompile project(path: ':biz.ganttproject.app.libs', configuration: 'exported')
+    providedCompile(project(':biz.ganttproject.core')) {
+        exclude group: 'org.openjfx'
+    }
+    providedCompile(project(':ganttproject')) {
+        exclude group: 'org.openjfx'
+    }
+    implementation group: 'com.itextpdf', name: 'itextpdf', version: '5.+'
+}
+
+task copyPlugin(dependsOn: jar) {
+    install(copyPlugin, jar, project)
+}
